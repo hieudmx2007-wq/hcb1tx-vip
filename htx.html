@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tài Xỉu VIP PRO</title>
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #111;
+    color: #fff;
+    text-align: center;
+}
+.screen { display: none; padding-top: 40px; }
+.active { display: block; }
+
+/* MENU */
+#menu {
+    background: url('https://i.imgur.com/7Jb6AjF.jpeg') center/cover no-repeat;
+    height: 100vh;
+}
+.menu-title {
+    font-size: 8vw;
+    color: gold;
+    text-shadow: 0 0 15px yellow;
+    margin-top: 20vw;
+}
+.menu-btn {
+    margin-top: 8vw;
+    padding: 4vw 8vw;
+    font-size: 5vw;
+    background: linear-gradient(45deg, #ffcc00, #ff9900);
+    border: none;
+    border-radius: 2vw;
+    color: #000;
+    cursor: pointer;
+    box-shadow: 0 0 10px gold;
+}
+
+/* GAME */
+#game {
+    width: 90%;
+    max-width: 480px;
+    margin: auto;
+    margin-top: 5vw;
+    background: rgba(0,0,0,0.75);
+    padding: 4vw;
+    border-radius: 5vw;
+    border: 0.5vw solid gold;
+    box-shadow: 0 0 10px gold;
+}
+h2 {
+    font-size: 7vw;
+    color: gold;
+    text-shadow: 0 0 10px yellow;
+}
+.money-box {
+    font-size: 4vw;
+    margin-bottom: 3vw;
+    color: #f1c40f;
+}
+input {
+    width: 90%;
+    padding: 3vw;
+    margin-bottom: 3vw;
+    font-size: 4vw;
+    border-radius: 1vw;
+    border: none;
+    text-align: center;
+}
+button {
+    padding: 3vw 5vw;
+    margin: 2vw;
+    font-size: 4vw;
+    border-radius: 2vw;
+    border: 0.3vw solid gold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+button:hover { transform: scale(1.05); box-shadow: 0 0 10px gold; }
+.tai { background: #27ae60; color:#fff; }
+.xiu { background: #3498db; color:#fff; }
+.again { background: #9b59b6; display: none; color:#fff; }
+
+/* DICE */
+.dice-area {
+    margin-top: 3vw;
+    min-height: 20vw;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+.dice3d { width: 20vw; margin: 1vw; }
+
+/* EFFECTS */
+.flash-win { animation: flashWin 0.6s ease-out; }
+@keyframes flashWin { 0%{background:rgba(255,255,0,0.5);} 100%{background:transparent;} }
+.flash-lose { animation: flashLose 0.5s ease-out; }
+@keyframes flashLose { 0%{background:rgba(255,0,0,0.4);} 100%{background:transparent;} }
+.shake { animation: shake 0.4s; }
+@keyframes shake {
+  0%{transform:translate(3px,3px);}25%{transform:translate(-3px,2px);}
+  50%{transform:translate(2px,-3px);}75%{transform:translate(-2px,1px);}
+  100%{transform:translate(0,0);}
+}
+
+/* STATISTICS */
+.stats-box {
+    margin-top: 3vw;
+    padding: 3vw;
+    border: 0.3vw solid gold;
+    border-radius: 2vw;
+    font-size: 3.5vw;
+}
+</style>
+</head>
+<body>
+
+<!-- MENU -->
+<div id="menu" class="screen active">
+    <div class="menu-title">🎲 TÀI XỈU VIP 🎲</div>
+    <button class="menu-btn" onclick="openGame()">BẮT ĐẦU CHƠI</button>
+</div>
+
+<!-- GAME -->
+<div id="game" class="screen">
+    <h2>TÀI XỈU – VIP</h2>
+    <div class="money-box">💰 Tiền: <span id="money">10000</span></div>
+    <input id="bet" type="number" placeholder="Nhập tiền cược">
+    <br>
+    <button class="tai" onclick="play('t')">TÀI</button>
+    <button class="xiu" onclick="play('x')">XỈU</button>
+
+    <div class="dice-area" id="diceArea"></div>
+    <div id="result" style="font-size: 4vw; margin-top: 2vw;"></div>
+    <button class="again" id="againBtn" onclick="resetGame()">Chơi lại</button>
+
+    <div class="stats-box">
+        📊 Thống kê<br>
+        Tài: <span id="countTai">0</span> • Xỉu: <span id="countXiu">0</span><br>
+        Tỷ lệ Tài: <span id="rateTai">0%</span>
+    </div>
+</div>
+
+<script>
+let money=10000, countTai=0, countXiu=0;
+
+function openGame(){
+    document.getElementById("menu").classList.remove("active");
+    document.getElementById("game").classList.add("active");
+}
+
+function roll(){ return Math.floor(Math.random()*6)+1; }
+
+function diceImg(n){
+    return {
+        1:"https://upload.wikimedia.org/wikipedia/commons/1/1b/Dice-1-b.svg",
+        2:"https://upload.wikimedia.org/wikipedia/commons/5/5f/Dice-2-b.svg",
+        3:"https://upload.wikimedia.org/wikipedia/commons/b/b1/Dice-3-b.svg",
+        4:"https://upload.wikimedia.org/wikipedia/commons/f/fd/Dice-4-b.svg",
+        5:"https://upload.wikimedia.org/wikipedia/commons/0/08/Dice-5-b.svg",
+        6:"https://upload.wikimedia.org/wikipedia/commons/2/26/Dice-6-b.svg"
+    }[n];
+}
+
+function play(choice){
+    let bet=parseInt(document.getElementById("bet").value);
+    if(!bet||bet<=0){ alert("Bạn chưa nhập tiền cược!"); return; }
+    if(bet>money){ alert("Không đủ tiền!"); return; }
+
+    document.getElementById("result").innerHTML="";
+    document.getElementById("againBtn").style.display="none";
+
+    document.getElementById("diceArea").innerHTML = `<img src="https://i.imgur.com/UpHqUoS.gif" width="20vw">`;
+
+    setTimeout(()=>{
+        let d1=roll(), d2=roll(), d3=roll();
+        let total=d1+d2+d3;
+        let result=total>=11?"t":"x";
+
+        document.getElementById("diceArea").innerHTML = `
+            <img class="dice3d" src="${diceImg(d1)}">
+            <img class="dice3d" src="${diceImg(d2)}">
+            <img class="dice3d" src="${diceImg(d3)}">
+        `;
+
+        let msg=`Tổng = <b>${total}</b> → <b>${result==="t"?"TÀI":"XỈU"}</b><br>`;
+
+        if(result===choice){
+            money+=bet;
+            document.body.classList.add("flash-win");
+            msg+=`<span style='color:#2ecc71;'>🎉 Bạn THẮNG!</span>`;
+        }else{
+            money-=bet;
+            document.body.classList.add("shake");
+            document.body.classList.add("flash-lose");
+            msg+=`<span style='color:#e74c3c;'>💥 Bạn THUA!</span>`;
+        }
+
+        document.getElementById("money").innerText=money;
+        document.getElementById("result").innerHTML=msg;
+        document.getElementById("againBtn").style.display="inline-block";
+
+        if(result==="t") countTai++; else countXiu++;
+        updateStats();
+
+        setTimeout(()=>{
+            document.body.classList.remove("flash-win");
+            document.body.classList.remove("flash-lose");
+            document.body.classList.remove("shake");
+        },600);
+    },1500);
+}
+
+function updateStats(){
+    let total=countTai+countXiu;
+    let rate=total>0?((countTai/total)*100).toFixed(1):0;
+    document.getElementById("countTai").innerText=countTai;
+    document.getElementById("countXiu").innerText=countXiu;
+    document.getElementById("rateTai").innerText=rate+"%";
+}
+
+function resetGame(){
+    document.getElementById("result").innerHTML="";
+    document.getElementById("diceArea").innerHTML="";
+    document.getElementById("againBtn").style.display="none";
+}
+</script>
+</body>
+</html>
